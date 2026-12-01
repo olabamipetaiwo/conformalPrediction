@@ -35,7 +35,7 @@ from pathlib import Path
 import numpy as np
 
 from cap6545.conformal import SplitConformal
-from cap6545.evaluation import empirical_coverage, mean_width
+from cap6545.evaluation import bootstrap_summary, empirical_coverage, mean_width
 
 PRED_DIR = Path("runs/predictions")
 RESULTS_DIR = Path("runs/results")
@@ -47,11 +47,6 @@ def load(pred_dir: Path, split: str) -> dict[str, np.ndarray]:
     if not path.exists():
         raise SystemExit(f"missing {path}; run scripts/predict.py (SLURM) first.")
     return dict(np.load(path, allow_pickle=True))
-
-
-def summarize(values: list[float]) -> dict[str, float]:
-    arr = np.asarray(values, dtype=float)
-    return {"mean": float(arr.mean()), "std": float(arr.std(ddof=1)) if arr.size > 1 else 0.0}
 
 
 def main() -> None:
@@ -90,19 +85,19 @@ def main() -> None:
     print(header)
     print("-" * len(header))
     for alpha in args.alpha:
-        fixed_sc = {
-            label: SplitConformal.calibrate(src["y"], src[PREDICTOR], alpha=alpha)
-            for label, src in fixed_sources.items()
-        }
-        cov: dict[str, list[float]] = {label: [] for label in fixed_sc}
-        wid: dict[str, list[float]] = {label: [] for label in fixed_sc}
-        cov["test-oracle"], wid["test-oracle"] = [], []
+        order = [*fixed_sources.keys(), "test-oracle"]
+        cov: dict[str, list[float]] = {label: [] for label in order}
+        wid: dict[str, list[float]] = {label: [] for label in order}
         for _ in range(args.repeats):
             perm = rng.permutation(n)
             cal_idx, eval_idx = perm[:n_cal], perm[n_cal:]
             ye, pe = ev["y"][eval_idx], ev[PREDICTOR][eval_idx]
 
-            for label, sc in fixed_sc.items():
+            # Fixed arms: bootstrap-resample the calibration source each repeat so the
+            # interval reflects the finite calibration draw, not only eval subsetting.
+            for label, src in fixed_sources.items():
+                bs = rng.integers(0, src["y"].size, size=src["y"].size)
+                sc = SplitConformal.calibrate(src["y"][bs], src[PREDICTOR][bs], alpha=alpha)
                 lo, hi = sc.intervals(pe)
                 cov[label].append(empirical_coverage(ye, lo, hi))
                 wid[label].append(mean_width(lo, hi))
@@ -112,9 +107,8 @@ def main() -> None:
             cov["test-oracle"].append(empirical_coverage(ye, lo, hi))
             wid["test-oracle"].append(mean_width(lo, hi))
 
-        order = [*fixed_sc.keys(), "test-oracle"]
         for label in order:
-            cs, ws = summarize(cov[label]), summarize(wid[label])
+            cs, ws = bootstrap_summary(cov[label]), bootstrap_summary(wid[label])
             print(
                 f"{label:13} {alpha:5.2f} {1 - alpha:7.2f} "
                 f"{cs['mean']:9.4f} ± {cs['std']:.4f}      {ws['mean']:8.3f}"
@@ -127,7 +121,11 @@ def main() -> None:
                     "target_coverage": 1 - alpha,
                     "coverage_mean": cs["mean"],
                     "coverage_std": cs["std"],
+                    "coverage_ci_lo": cs["ci_lo"],
+                    "coverage_ci_hi": cs["ci_hi"],
                     "mean_width": ws["mean"],
+                    "mean_width_ci_lo": ws["ci_lo"],
+                    "mean_width_ci_hi": ws["ci_hi"],
                     "repeats": args.repeats,
                 }
             )

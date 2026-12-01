@@ -1,0 +1,168 @@
+% CAP 6545 final report -- NAR-styled manuscript.
+%
+% FORMAT NOTE: Nucleic Acids Research (NAR) is published with Oxford University
+% Press's LaTeX class (oup-authoring-template.cls, the "contemporary" option),
+% distributed as a zip from OUP / available on Overleaf. That class is not
+% installable in this offline HiPerGator environment, so this file reproduces
+% NAR's conventions (two-column, 10pt, numbered Vancouver-style references, up
+% to 7 pages / 5000 words excluding references) with the standard `article`
+% class, which compiles here. For a camera-ready NAR submission, paste the body
+% and \bibitem list into the official OUP template; the section structure maps
+% one-to-one.
+%
+% Build:  module load texlive/2023 && make   (or: pdflatex report; pdflatex report)
+% Word count (body, excludes refs):  make words
+
+\documentclass[twocolumn,10pt]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}  % numbered, NAR/Vancouver-style
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+\graphicspath{{figures/}}
+
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{0.3in}
+
+% ---- Title block ---------------------------------------------------------
+\title{\vspace{-2.5em}\bfseries
+  Does Conformal Coverage Survive Distribution Shift in
+  Binding-Affinity Models?}
+
+\author{Taiwo Olabamipe\\[0.2em]
+  \small Department of Computer Science, University of Central Florida\\
+  \small CAP 6545, Fall 2026 \\
+  }
+\date{December 8, 2026}
+
+\begin{document}
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{abstract}
+    \noindent
+    % TODO(abstract): ~200 words. State the question (does split conformal keep
+    % its marginal coverage under distribution shift for FFNN-ECIF binding-
+    % affinity models?), the three sub-questions (Q1 calibration-set choice,
+    % Q2 uncertainty-normalized scores, Q3 weighted conformal), the headline
+    % results (coverage tracks calibration-set distribution with disjoint CIs;
+    % ensemble-std normalization buys adaptivity under moderate shift; weighted
+    % conformal degenerates to vacuous infinite bands under severe shift), and
+    % that the findings reproduce across two model families (FFNN and GBT).
+    \textit{Abstract placeholder --- draft last, once Results are final.}
+    \vspace{1em}
+    \end{abstract}
+  \end{@twocolumnfalse}
+]
+
+% =========================================================================
+\section{Introduction and Background}
+\label{sec:intro}
+% TODO: Why calibrated uncertainty matters in structure-based affinity
+% prediction; split conformal's marginal guarantee and the exchangeability
+% assumption; why drug discovery violates it (new targets/chemistry);
+% the gap (conformal not evaluated for structure-based models on LP-PDBBind /
+% BDB2020+ / peptide shift). State the locked question and Q1--Q3. Cite
+% \cite{angelopoulos2023,tibshirani2019,rayka2025,lppdbbind,parks2020,orsolic2023}.
+
+% =========================================================================
+\section{Data Description}
+\label{sec:data}
+% TODO: LP-PDBBind CL1/CL2 splits and the leak-free design \cite{lppdbbind};
+% the shift sets (Peptides-Holdout \cite{durant2025}, BDB2020+); PDBbind v2020.R1
+% structures \cite{pdbbind} and the 134 missing-from-R1 complexes (document the
+% deviation; trainable 7,131 / 947 / 2,160). Split-label vs trainable counts.
+% BDB2020+ n=115 and the small-n caveat. ECIF features \cite{ecif}: 1540 -> 790.
+
+% =========================================================================
+\section{Methods}
+\label{sec:methods}
+% TODO subsections:
+%  - Base models: FFNN-ECIF reproduction \cite{rayka2025} (10-seed deep ensemble;
+%    deterministic, MC-dropout); AND the GBT second base model (bagged histogram
+%    gradient boosting on the same 790 ECIF features) used for the alternative-
+%    approach comparison.
+%  - Split conformal: absolute-residual scores; uncertainty-normalized scores
+%    (ensemble std / MC-dropout std); weighted conformal with domain-classifier
+%    density ratios \cite{tibshirani2019}.
+%  - Evaluation: marginal coverage and interval width; 95% bootstrap CIs
+%    (resample calibration set); exact Clopper--Pearson intervals for small-n
+%    (BDB2020+); seed / ensemble-composition variance analysis.
+
+% =========================================================================
+\section{Results}
+\label{sec:results}
+% TODO: fill from docs/results_summary.md once the GBT, seed-variance,
+% classifier-refit, and BDB-exact runs complete. Pointers to the figures below.
+%
+% Q1 (calibration-set choice): coverage tracks distributional distance from test
+%   (train-holdout < val < oracle), disjoint CIs -> distribution not size.
+% Q2 (uncertainty-normalized): ensemble-std normalization recovers coverage with
+%   finite adaptive widths; decays with shift; never nominal on BDB.
+% Q3 (weighted conformal): no reliable gain under mild shift (CIs overlap);
+%   vacuous +inf bands under severe shift.
+% Robustness: seed variance (caveat #2); classifier-refit CI (caveat #3);
+%   BDB exact binomial CIs (caveat #4).
+
+\begin{figure}[t]
+  \centering
+  % \includegraphics[width=\linewidth]{q1_calibration_source.pdf}
+  \caption{Q1 --- empirical coverage at the 90\%\ target by calibration source
+    (train-holdout, val, test-oracle) with 95\%\ bootstrap CIs. \textit{(figure
+    pending)}}
+  \label{fig:q1}
+\end{figure}
+
+% =========================================================================
+\section{Comparison with Alternative Approaches}
+\label{sec:comparison}
+% TODO: (1) The GBT second base model vs the FFNN -- do the Q1/Q2/Q3 conclusions
+% hold across model families? (addresses the single-model threat to validity).
+% (2) Plain vs uncertainty-normalized vs weighted conformal as alternative
+% interval constructions. (3) Relation to prior conformal-for-binding work
+% \cite{parks2020,orsolic2023,codrug2023} and to the uncertainty-only study
+% \cite{rayka2025} that did not use conformal.
+
+% =========================================================================
+\section{Conclusion and Discussion}
+\label{sec:discussion}
+% TODO: What the three questions compose into (marginal guarantee only as good
+% as exchangeability; normalization buys adaptivity; reweighting fails exactly
+% where shift is largest). Threats to validity (single feature set; bootstrap
+% scope; small BDB). Practical recommendation for practitioners. Future work
+% (BbB, selective prediction, a 3D-structure base model).
+
+% =========================================================================
+\section*{Data and Code Availability}
+All code is available in the project repository with a README describing
+reproduction. LP-PDBBind splits: \url{https://github.com/THGLab/LP-PDBBind}.
+PDBbind structures: \url{http://www.pdbbind.org.cn}. Peptides-Holdout: Zenodo
+record 8410136.
+
+% =========================================================================
+\begin{thebibliography}{99}
+\small
+\bibitem{angelopoulos2023} Angelopoulos AN, Bates S. Conformal Prediction: A Gentle Introduction. \emph{Found Trends Mach Learn} 2023;16(4):494--591.
+\bibitem{rayka2025} Rayka M, Naghavi SS. Uncertainty quantification enables reliable deep learning for protein--ligand binding affinity prediction. \emph{Sci Rep} 2025;15:43156.
+\bibitem{lppdbbind} Li J, Guan X, Zhang O, et al. Leak Proof PDBBind: A Reorganized Data Set of Protein--Ligand Complexes for More Generalizable Binding Affinity Prediction. \emph{J Phys Chem B} 2026;130:730--740.
+\bibitem{parks2020} Parks C, Gaieb Z, Amaro RE. An Analysis of Proteochemometric and Conformal Prediction Machine Learning Protein--Ligand Binding Affinity Models. \emph{Front Mol Biosci} 2020;7:93.
+\bibitem{orsolic2023} Or\v{s}oli\'{c} D, \v{S}muc T. Dynamic applicability domain (dAD): compound--target binding affinity estimates with local conformal prediction. \emph{Bioinformatics} 2023;39(8):btad465.
+\bibitem{tibshirani2019} Tibshirani RJ, Barber RF, Cand\`{e}s E, Ramdas A. Conformal Prediction Under Covariate Shift. \emph{Adv Neural Inf Process Syst} 2019;32.
+\bibitem{codrug2023} Laghuvarapu S, Lin Z, Sun J. CoDrug: Conformal Drug Property Prediction with Density Estimation under Covariate Shift. \emph{Adv Neural Inf Process Syst} 2023;36.
+\bibitem{durant2025} Durant G, Boyles F, Birchall K, Marsden B, Deane CM. Robustly interrogating machine learning-based scoring functions: what are they learning? \emph{Bioinformatics} 2025;41(2):btaf040.
+\bibitem{ecif} S\'{a}nchez-Cruz N, et al. Extended connectivity interaction features: improving binding affinity prediction through chemical description. \emph{Bioinformatics} 2021;37:1376--1382.
+\bibitem{pdbbind} Liu Z, et al. PDB-wide collection of binding data: current status of the PDBbind database. \emph{Bioinformatics} 2015;31(3):405--412.
+\end{thebibliography}
+
+\end{document}

@@ -137,6 +137,7 @@ def main() -> None:
             det=member_preds[0],
             ens_mean=ens_mean,
             ens_std=ens_std,
+            members=member_preds,  # (n_seeds, n) per-member predictions, for seed-variance analysis
             mc_mean=mc_mean.cpu().numpy(),
             mc_std=mc_std.cpu().numpy(),
         )

@@ -56,3 +56,6 @@ lightning_logs/
 .vscode/
 .idea/
 *.swp
+
+/Proposal/
+/notes/
