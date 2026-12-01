@@ -1,7 +1,40 @@
 \section{Data Description}
 \label{sec:data}
-% TODO: LP-PDBBind CL1/CL2 splits and the leak-free design \cite{lppdbbind};
-% the shift sets (Peptides-Holdout \cite{durant2025}, BDB2020+); PDBbind v2020.R1
-% structures \cite{pdbbind} and the 134 missing-from-R1 complexes (document the
-% deviation; trainable 7,131 / 947 / 2,160). Split-label vs trainable counts.
-% BDB2020+ n=115 and the small-n caveat. ECIF features \cite{ecif}: 1540 -> 790.
+
+\paragraph{Calibration and in-distribution evaluation.} Training, calibration and
+in-distribution testing use LP-PDBBind~\cite{lppdbbind}, a reorganisation of
+PDBbind designed to prevent train-test leakage. Following Rayka and
+Naghavi~\cite{rayka2025}, we train on the non-covalent cleaning-level-1 (CL1)
+complexes and validate and test on the cleaning-level-2 (CL2) splits. Removing the
+134 complexes that overlap the peptide set below yields the published split-label
+counts of 7{,}259 training, 947 validation and 2{,}166 test complexes (the latter
+two within a few complexes of the published figures, which we reproduce from the
+split table).
+
+\paragraph{Shift sets.} Two out-of-distribution sets probe increasing degrees of
+shift. The Peptides-Holdout set, released with the ToolBoxSF
+study~\cite{durant2025}, contains PDBbind peptide-ligand complexes whose chemistry
+and (lower) affinity distribution differ from the drug-like training set; after
+dropping covalent complexes it comprises 2{,}498 entries. BDB2020+ is a small,
+independent benchmark of recently measured complexes. Because BDB2020+ contains only
+$n=115$ labelled complexes, an empirical coverage estimate on it is intrinsically
+coarse; we therefore accompany every BDB2020+ coverage figure with an exact binomial
+interval (Section~\ref{sec:methods}) and treat its point estimates as directional.
+
+\paragraph{Structures and a documented deviation.} LP-PDBBind distributes only
+meta-information; the prepared structures come from PDBbind~\cite{pdbbind}. We used
+the reprocessed v2020.R1 ``P-L'' package (19{,}037 complexes), which drops roughly
+400 deprecated v2020 entries. Of these, 134 fall inside our splits (128 train, 6
+test, 0 validation), so the counts actually trainable are 7{,}131 training, 947
+validation and 2{,}160 test complexes. We accept this loss and document it: the R1
+structures are of higher quality, but this is therefore \emph{not} a bit-for-bit
+reproduction of Rayka and Naghavi. For the peptide set, 2{,}350 of the 2{,}498
+entries have structures available on disk.
+
+\paragraph{Features.} Each complex is represented by Extended Connectivity
+Interaction Features (ECIF)~\cite{ecif}, which count protein-ligand atom-type
+contacts within a distance cutoff. Following the reference model we reduce the full
+1{,}540-dimensional ECIF vector to the published 790-feature subset and standardise
+each feature to zero mean and unit variance using statistics fit on the training
+split. The same 790 features feed both base models, so the two architectures differ
+only in how they map features to affinity, not in what they see.

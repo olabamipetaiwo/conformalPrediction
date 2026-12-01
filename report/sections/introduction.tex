@@ -1,8 +1,64 @@
 \section{Introduction and Background}
 \label{sec:intro}
-% TODO: Why calibrated uncertainty matters in structure-based affinity
-% prediction; split conformal's marginal guarantee and the exchangeability
-% assumption; why drug discovery violates it (new targets/chemistry);
-% the gap (conformal not evaluated for structure-based models on LP-PDBBind /
-% BDB2020+ / peptide shift). State the locked question and Q1--Q3. Cite
-% \cite{angelopoulos2023,tibshirani2019,rayka2025,lppdbbind,parks2020,orsolic2023}.
+
+Structure-based prediction of protein-ligand binding affinity is a workhorse of
+early-stage drug discovery: a machine-learned scoring function maps a modelled
+complex to an affinity, and those predictions decide which compounds are worth
+synthesising and assaying. A point prediction, however, is only actionable when it
+is accompanied by a trustworthy estimate of how far it can be trusted. This need
+has motivated a range of uncertainty-quantification methods for affinity models,
+from deep ensembles to Monte~Carlo dropout and Bayesian neural
+networks~\cite{rayka2025}, but such estimates are heuristic: they carry no
+guarantee that a stated confidence level is attained.
+
+Split conformal prediction offers exactly such a guarantee. Wrapped around any
+fixed predictor, it converts a held-out calibration set into prediction intervals
+with a finite-sample \emph{marginal} coverage property: at a target level
+$1-\alpha$, the intervals contain the true value for at least that fraction of
+future points, distribution-free and model-agnostic~\cite{angelopoulos2023}. The
+guarantee rests on a single assumption: that the calibration data and the test
+data are \emph{exchangeable}.
+
+Drug discovery routinely violates this assumption. Prospective use places a model
+on new targets and new chemotypes that differ systematically from its training and
+calibration data, inducing distribution shift that breaks exchangeability and, with
+it, the coverage guarantee. Prior work has probed these consequences only partially.
+Conformal intervals for protein-ligand affinity kept their validity on one
+external target but lost it on another~\cite{parks2020}; local (Mondrian) conformal
+prediction has been applied to kinase binding affinity under novel-compound and
+novel-target shift~\cite{orsolic2023}; weighted conformal prediction corrects for
+covariate shift when the likelihood ratio between test and calibration inputs is
+known or estimable~\cite{tibshirani2019}, and has been adapted to molecular
+property prediction with a learned density ratio~\cite{codrug2023}. Separately, the
+uncertainty estimates of a structure-based affinity model were shown to degrade as
+the test set shifts away from training on the leak-free LP-PDBBind
+splits~\cite{rayka2025,lppdbbind}, but that study did not use conformal prediction.
+To our knowledge, split conformal prediction has not been systematically evaluated
+for \emph{structure-based} affinity models on the leak-free LP-PDBBind splits, an
+independent benchmark such as BDB2020+, or a peptide-ligand shift set.
+
+This paper fills that gap. We take the best model of Rayka and
+Naghavi~\cite{rayka2025}, a feed-forward network on Extended Connectivity
+Interaction Features (ECIF)~\cite{ecif}, reproduce it, and, to separate the
+behaviour of \emph{conformal prediction under shift} from the behaviour of one
+particular architecture, we repeat every experiment on a second base model from a
+different family (gradient-boosted trees on the same features). On these models we
+ask three questions. \textbf{(Q1)} How does the choice of calibration set (a
+held-out slice of the training distribution versus the official validation
+split) change coverage on the in-distribution test set and on the shifted sets?
+\textbf{(Q2)} Does normalising the conformal score by a per-point uncertainty
+estimate restore coverage under shift while keeping intervals informative?
+\textbf{(Q3)} Does weighted conformal prediction, which reweights the calibration
+set by an estimated density ratio, recover the coverage that plain split conformal
+loses under shift?
+
+Our contributions are: (i) a controlled study showing that split-conformal coverage
+tracks the \emph{distribution} of the calibration set, not its size, with
+non-overlapping confidence intervals; (ii) evidence that uncertainty-normalised
+scores buy back coverage and adaptivity under moderate shift but not under severe
+shift; (iii) a characterisation of how weighted conformal degenerates, offering no
+reliable gain under mild shift and only vacuous, infinite-width intervals under
+severe shift; and (iv) a robustness protocol in which every coverage figure carries
+a bootstrap confidence interval, small-sample benchmarks are reported with exact
+binomial intervals, and all three conclusions are shown to reproduce across two
+model families.

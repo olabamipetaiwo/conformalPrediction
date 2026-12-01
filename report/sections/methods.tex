@@ -1,13 +1,70 @@
 \section{Methods}
 \label{sec:methods}
-% TODO subsections:
-%  - Base models: FFNN-ECIF reproduction \cite{rayka2025} (10-seed deep ensemble;
-%    deterministic, MC-dropout); AND the GBT second base model (bagged histogram
-%    gradient boosting on the same 790 ECIF features) used for the alternative-
-%    approach comparison.
-%  - Split conformal: absolute-residual scores; uncertainty-normalized scores
-%    (ensemble std / MC-dropout std); weighted conformal with domain-classifier
-%    density ratios \cite{tibshirani2019}.
-%  - Evaluation: marginal coverage and interval width; 95% bootstrap CIs
-%    (resample calibration set); exact Clopper--Pearson intervals for small-n
-%    (BDB2020+); seed / ensemble-composition variance analysis.
+
+\subsection{Base models}
+
+\paragraph{FFNN-ECIF.} We reproduce the best model of Rayka and
+Naghavi~\cite{rayka2025}: a feed-forward network mapping the 790 selected ECIF
+features through two hidden layers (900 and 300 units, ELU activations, dropout
+$0.4$) to a scalar affinity. Networks are trained with RMSProp
+(learning rate $6.9\times10^{-5}$, weight decay $4.4\times10^{-3}$, batch size 32)
+for 300 epochs under a mean-squared-error loss. Uncertainty is quantified three
+ways from this architecture: a \emph{deterministic} predictor (a single network);
+a \emph{deep ensemble} of ten independently seeded networks, whose mean is the
+point prediction and whose per-point standard deviation is a disagreement signal;
+and \emph{Monte~Carlo dropout}, which keeps dropout active at inference and takes
+the mean and standard deviation over 50 stochastic passes of the seed-0 network.
+
+\paragraph{GBT-ECIF.} To test whether the conformal findings are specific to the
+neural architecture, we add a second base model from a different family: a
+gradient-boosted-tree ensemble on the same 790 features. It comprises ten histogram
+gradient-boosting regressors (scikit-learn's \texttt{HistGradientBoostingRegressor};
+600 boosting iterations, learning rate $0.05$, early stopping), each fit on an
+independent bootstrap resample of the training set so that the spread across members
+is a genuine bagging-disagreement signal usable by the normalised conformal variant.
+Trees have no Monte~Carlo-dropout analogue, so this model contributes the
+deterministic and ensemble predictors only.
+
+\subsection{Conformal prediction}
+
+All variants are instances of split conformal prediction~\cite{angelopoulos2023}.
+Given calibration residuals, the band half-width is the
+$\lceil (n+1)(1-\alpha)\rceil$-th smallest nonconformity score, which yields finite
+intervals when that rank is attainable and $+\infty$ otherwise. We evaluate three
+score definitions. \emph{Plain} split conformal uses the absolute residual
+$|y-\hat y|$. \emph{Uncertainty-normalised} split conformal divides the residual by
+a strictly positive per-point uncertainty (the ensemble or Monte~Carlo-dropout
+standard deviation) so the resulting interval widens where the model is
+uncertain and narrows where it is confident, at the same marginal coverage.
+\emph{Weighted} split conformal~\cite{tibshirani2019} reweights each calibration
+score by an estimated density ratio $w(x)=p_{\text{test}}(x)/p_{\text{cal}}(x)$,
+restoring the coverage guarantee under pure covariate shift. We estimate the ratio
+with the standard classifier trick: a cross-fitted logistic-regression domain
+classifier on the ECIF features distinguishes calibration from evaluation inputs,
+and its probabilities, debiased by the sampling base rates, give the weights. A
+near-chance classifier (AUC $\approx 0.5$) collapses the weights to one and recovers
+plain split conformal.
+
+\subsection{Evaluation}
+
+For each method we report marginal coverage (the fraction of held-out targets inside
+the interval) and interval width at the target levels $1-\alpha\in\{0.90,0.80\}$.
+Two quantities make the comparisons defensible. First, every coverage and width cell
+carries a 95\% bootstrap confidence interval obtained by resampling the calibration
+set with replacement and recomputing the band against the fixed evaluation split
+(200 resamples for the normalised experiment, 500 for the weighted one); this
+reflects the dominant source of conformal randomness (the finite calibration
+draw) rather than evaluation-set noise. For the weighted experiment the domain
+classifier is fit once per evaluation set and held fixed across resamples; we verify
+separately that refitting it inside every resample leaves the interval essentially
+unchanged. Second, for the small BDB2020+ set ($n=115$) we report, in addition, the
+exact Clopper-Pearson binomial interval of the coverage, which conveys the
+eval-side sampling uncertainty that the calibration bootstrap does not.
+
+Because the calibration bootstrap holds the trained ensemble fixed, we quantify the
+variance it omits (the variance from \emph{which} models were trained) using the
+per-member predictions: we compare coverage across the ten individual single-seed
+models, a membership bootstrap that resamples ensemble members, and a combined
+member-and-calibration bootstrap. All experiments run from cached ECIF features, so
+the conformal analyses need no GPU; the full protocol is reproducible from the
+released code.

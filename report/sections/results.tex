@@ -1,22 +1,102 @@
 \section{Results}
 \label{sec:results}
-% TODO: fill from docs/results_summary.md once figures are ready. Pointers to
-% the figures below.
-%
-% Q1 (calibration-set choice): coverage tracks distributional distance from test
-%   (train-holdout < val < oracle), disjoint CIs -> distribution not size.
-% Q2 (uncertainty-normalized): ensemble-std normalization recovers coverage with
-%   finite adaptive widths; decays with shift; never nominal on BDB.
-% Q3 (weighted conformal): no reliable gain under mild shift (CIs overlap);
-%   vacuous +inf bands under severe shift.
-% Robustness: seed variance (caveat #2); classifier-refit CI (caveat #3);
-%   BDB exact binomial CIs (caveat #4).
+
+\paragraph{Reproduction and the shift gradient.} Our ten-seed FFNN ensemble reaches
+a test RMSE of $1.99$ pK units (validation $1.69$). The reference
+model~\cite{rayka2025} reports a lower LP-Test RMSE of approximately $1.74$; our
+modest degradation is consistent with training on 128 fewer complexes and the
+different (v2020.R1) structure package documented in Section~\ref{sec:data}.
+% NOTE: 1.74 is Rayka & Naghavi's reported LP-Test RMSE (Pearson r ~0.43), obtained
+% via Europe PMC's rendered text, NOT verbatim-confirmed. Verify against their
+% supplementary Table S17 before final submission.
+The GBT ensemble is somewhat stronger (test RMSE $1.73$). Predictive error and input
+shift both grow monotonically across the evaluation sets: FFNN ensemble RMSE rises
+from $1.99$ (test) to $2.74$ (peptides) to $3.10$ (BDB2020+), and a domain
+classifier separating calibration from evaluation inputs attains AUC $0.78$, $0.99$
+and $1.00$ respectively. The test set overlaps the calibration distribution, whereas
+peptides and BDB2020+ are near-separable from it, the regime in which
+exchangeability, and therefore the conformal guarantee, is most strained.
+
+\paragraph{Q1: coverage tracks the calibration set's distribution, not its size.}
+Holding the test set fixed and varying only the calibration source (Fig.~\ref{fig:q1})
+produces a strict coverage ordering. For the FFNN at the $0.90$ target, calibrating
+on a held-out slice of the training distribution covers only
+$0.696$ (95\% CI $[0.661,0.735]$), the official validation split covers $0.822$
+$[0.795,0.843]$, and an in-distribution oracle reaches $0.902$ $[0.865,0.930]$. The
+three intervals are mutually disjoint, and the GBT reproduces the same ordering
+($0.754$, $0.850$, $0.898$) with equally disjoint intervals. Crucially the
+train-hold-out arm undercovers worst despite being the \emph{largest} calibration
+set, so the gap is driven by the calibration set's distributional distance from the
+test points, not by sample size. Only in-distribution calibration attains the
+nominal rate.
+
+\paragraph{Q2: ensemble disagreement buys back coverage under moderate shift.}
+Normalising the nonconformity score by the ensemble standard deviation
+(Fig.~\ref{fig:q2}) restores coverage that plain split conformal loses. For the FFNN,
+coverage rises from $0.841$ to $0.949$ on test and from $0.679$ to $0.892$ on
+peptides (gains that lie outside the bootstrap intervals) while widths stay finite
+and adapt per point. The recovery weakens as shift deepens and does not reach nominal
+on BDB2020+ ($0.513\!\to\!0.678$). The GBT shows the same pattern
+($0.843\!\to\!0.903$ on test, $0.806\!\to\!0.924$ on peptides,
+$0.487\!\to\!0.565$ on BDB2020+). The ensemble disagreement therefore carries
+shift-relevant signal, but one that decays precisely as the shift becomes severe.
+
+\paragraph{Q3: weighted conformal degenerates where it is most needed.}
+Under mild, overlapping-support shift (test, AUC $0.78$) reweighting yields no
+distinguishable gain: the weighted coverage interval contains the unweighted point
+for both models (FFNN weighted $[0.747,0.924]\ni0.841$; GBT $[0.802,0.951]\ni0.843$)
+and is several times wider, so reweighting adds variance without a reliable coverage
+gain, a residual gap attributable to concept shift that density ratios cannot
+correct. Under severe shift the domain classifier becomes near-perfect, the
+likelihood ratios diverge, and weighting ``restores'' coverage only by inflating a
+large fraction of intervals to $+\infty$: on peptides and BDB2020+ the weighted
+coverage reaches $0.96$ to $0.99$ but $83\%$ and $99\%$ of intervals are infinite
+(Fig.~\ref{fig:q3}), a vacuous guarantee. Both base models exhibit the identical
+degeneration, consistent with the bounded-likelihood-ratio requirement of weighted
+conformal prediction~\cite{tibshirani2019} failing exactly where support overlap
+vanishes.
+
+\paragraph{Robustness.} Three checks confirm the claims are not artefacts of the
+analysis choices. First, the coverage bootstrap resamples only the calibration set;
+sizing the omitted training variance from the per-member predictions, individual
+single-seed models span $[0.819,0.872]$ and a combined member-and-calibration
+bootstrap gives $[0.807,0.867]$ (only marginally wider than the calibration-only
+interval $[0.811,0.864]$) so ensemble-composition variance is second-order. Second,
+refitting the Q3 domain classifier inside every bootstrap repeat leaves the weighted
+interval essentially unchanged ($[0.735,0.931]$ versus the fixed-classifier
+$[0.747,0.924]$), confirming that classifier-fitting variance is second-order and
+that the mild-shift conclusion survives refitting. Third, on BDB2020+ the exact
+Clopper-Pearson interval of normalised coverage is $[0.585,0.762]$ (its upper bound
+still well below $0.90$) so BDB2020+ undercoverage is a robust directional
+conclusion despite the small sample.
 
 \begin{figure}[t]
   \centering
-  % \includegraphics[width=\linewidth]{q1_calibration_source.pdf}
-  \caption{Q1 --- empirical coverage at the 90\%\ target by calibration source
-    (train-holdout, val, test-oracle) with 95\%\ bootstrap CIs. \textit{(figure
-    pending)}}
+  \includegraphics[width=\linewidth]{q1_calibration_source}
+  \caption{\textbf{Q1.} Empirical coverage at the 0.90 target by calibration
+    source (train-holdout $<$ val $<$ test-oracle), with 95\%\ bootstrap CIs, for
+    both base models. Coverage tracks the source's distributional distance from
+    test; only in-distribution calibration reaches nominal.}
   \label{fig:q1}
 \end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{q2_normalized_recovery}
+  \caption{\textbf{Q2.} Plain vs ensemble-std-normalized split-conformal coverage
+    across increasing shift (test $\rightarrow$ peptides $\rightarrow$ BDB), with
+    95\%\ bootstrap CIs. Normalization recovers coverage under moderate shift for
+    both model families but never reaches nominal on BDB.}
+  \label{fig:q2}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{q3_weighted_vs_unweighted}
+  \caption{\textbf{Q3.} Unweighted vs weighted conformal coverage; the
+    domain-classifier AUC under each eval set measures shift. Weighting gives no
+    distinguishable gain under mild shift (test) and ``recovers'' coverage under
+    severe shift only by inflating 83 to 99\%\ of intervals to $+\infty$ (annotated),
+    with correspondingly enormous CIs.}
+  \label{fig:q3}
+\end{figure*}

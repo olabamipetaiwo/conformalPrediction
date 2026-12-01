@@ -1,8 +1,44 @@
 \section{Comparison with Alternative Approaches}
 \label{sec:comparison}
-% TODO: (1) The GBT second base model vs the FFNN -- do the Q1/Q2/Q3 conclusions
-% hold across model families? (addresses the single-model threat to validity).
-% (2) Plain vs uncertainty-normalized vs weighted conformal as alternative
-% interval constructions. (3) Relation to prior conformal-for-binding work
-% \cite{parks2020,orsolic2023,codrug2023} and to the uncertainty-only study
-% \cite{rayka2025} that did not use conformal.
+
+\paragraph{Alternative base model.} The central threat to a single-model study is
+that the observed behaviour reflects one architecture rather than conformal
+prediction itself. Repeating every experiment on the GBT addresses this directly.
+Despite belonging to a different model family and being the stronger regressor
+(lower RMSE, and already higher plain coverage on peptides), the GBT reproduces all
+three qualitative findings: the Q1 coverage ordering with disjoint intervals, the Q2
+recovery-then-decay of normalised coverage, and the Q3 absence of a mild-shift gain
+alongside vacuous infinite-width recovery under severe shift. Because the two models
+do not see identical shift magnitudes, the agreement is a \emph{qualitative}
+replication of the phenomena rather than a coincidence of point estimates: a
+stronger validity argument than matched numbers would be. The two minor
+divergences (the GBT's weaker BDB2020+ normalised recovery and its already-high
+peptide coverage) are both consistent with a stronger model having less coverage to
+recover.
+
+\paragraph{Alternative interval constructions.} Within a fixed base model the three
+conformal variants are competing ways to build intervals, and the results rank them
+by regime. Plain split conformal is adequate only when calibration and test are
+exchangeable; it undercovers increasingly with shift. Uncertainty-normalised scores
+dominate plain under moderate shift (same marginal target, adaptive width, and a
+genuine coverage recovery) and are the method of choice when a usable disagreement
+signal is available. Weighted conformal, by contrast, is dominated in both regimes
+we test: it adds variance without a reliable gain under mild shift, and under severe
+shift it is actively misleading, reporting near-nominal coverage that is realised
+only through infinite intervals. A practitioner reading a ``recovered'' coverage
+number from weighted conformal must therefore inspect the fraction of infinite
+intervals before trusting it.
+
+\paragraph{Relation to prior work.} Earlier conformal studies of binding affinity
+used descriptor- or proteochemometric models and reported coverage holding on some
+external targets but not others~\cite{parks2020}, or applied local conformal
+prediction to kinase data~\cite{orsolic2023}; neither targets a structure-based
+model on the leak-free LP-PDBBind splits, BDB2020+, or a peptide shift set. Weighted
+conformal under covariate shift~\cite{tibshirani2019} and its density-estimation
+variant for molecular properties~\cite{codrug2023} supply the Q3 method but are
+demonstrated where support overlaps; our contribution is to show \emph{where} that
+assumption breaks for structure-based affinity and what the failure looks like
+(diverging weights, infinite bands). Finally, Rayka and Naghavi~\cite{rayka2025}
+established that heuristic uncertainty for this model degrades under the same shift
+but did not attach a coverage guarantee; we add the conformal layer and show both
+what it recovers and where it cannot.

@@ -1,9 +1,39 @@
 \section{Conclusion and Discussion}
 \label{sec:discussion}
-% TODO: What the three questions compose into (marginal guarantee only as good
-% as exchangeability; normalization buys adaptivity; reweighting fails exactly
-% where shift is largest). Threats to validity (single feature set; bootstrap
-% scope; small BDB) -- now addressed by the GBT replication, the seed-variance
-% and classifier-refit analyses, and the exact BDB intervals. Practical
-% recommendation for practitioners. Future work (BbB, selective prediction, a
-% 3D-structure base model).
+
+The three questions compose into a single account of split conformal prediction for
+structure-based affinity models under shift. Its marginal guarantee is only as good
+as the exchangeability it assumes: coverage tracks the calibration set's
+distribution with non-overlapping confidence intervals (Q1). Per-point ensemble
+uncertainty buys back substantial coverage and adaptivity under moderate shift (Q2),
+but the recovery decays with the shift and never reaches nominal on the most distant
+benchmark. Reweighting the calibration set, the textbook remedy for covariate
+shift, neither reliably helps under mild shift nor meaningfully helps under strong
+shift, where it degenerates into vacuous infinite-width intervals (Q3). The practical
+reading is cautionary: on a genuinely novel target, a structure-based affinity model
+wrapped in split conformal will tend to \emph{under}-cover, uncertainty normalisation
+is the most useful mitigation available, and a weighted-conformal coverage number
+should be distrusted unless the fraction of infinite intervals is reported alongside
+it.
+
+\paragraph{Threats to validity.} Three limitations are addressed rather than merely
+noted. The single-architecture concern is met by reproducing every finding on an
+independently trained gradient-boosted-tree model. The concern that our confidence
+intervals capture only finite-calibration variance is met by sizing the
+ensemble-composition variance explicitly and showing it is second-order, and by a
+classifier-refit check for Q3. The small size of BDB2020+ is met with exact binomial
+intervals, and its point estimates are treated as directional only. A residual
+limitation remains: both base models share the same ECIF feature representation, so
+our study separates conformal behaviour from the \emph{architecture} but not from the
+\emph{feature set}; and the structures used (PDBbind v2020.R1) omit 134 split
+complexes, so this is a documented approximation rather than a bit-for-bit
+reproduction of the reference model.
+
+\paragraph{Future work.} The natural extensions are a second feature representation
+or a 3D-structure base model to retire the shared-feature caveat, a Bayesian
+(Bayes-by-Backprop) uncertainty variant to complete the normalisation comparison, a
+selective-prediction analysis of error versus abstention rate, and conformal methods
+that target the concept shift ($y\mid x$) that density-ratio reweighting provably
+cannot correct. In every case the evaluation protocol used here (bootstrap and
+exact confidence intervals on coverage, and replication across model families) is
+what keeps the conclusions honest.
