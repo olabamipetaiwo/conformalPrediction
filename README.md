@@ -4,7 +4,7 @@ CAP 6545 final project (UCF, Fall 2026). Author: Taiwo Olabamipe.
 Code: <https://github.com/olabamipetaiwo/conformalPrediction>
 
 Split conformal prediction wraps any regressor in intervals with a finite-sample
-marginal coverage guarantee — **but only under exchangeability**, which distribution
+marginal coverage guarantee but only under exchangeability, which distribution
 shift breaks. This project asks whether that guarantee survives shift for
 structure-based protein–ligand binding-affinity models, across three questions:
 
