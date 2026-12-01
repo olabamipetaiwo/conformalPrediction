@@ -1,0 +1,22 @@
+\section{Results}
+\label{sec:results}
+% TODO: fill from docs/results_summary.md once figures are ready. Pointers to
+% the figures below.
+%
+% Q1 (calibration-set choice): coverage tracks distributional distance from test
+%   (train-holdout < val < oracle), disjoint CIs -> distribution not size.
+% Q2 (uncertainty-normalized): ensemble-std normalization recovers coverage with
+%   finite adaptive widths; decays with shift; never nominal on BDB.
+% Q3 (weighted conformal): no reliable gain under mild shift (CIs overlap);
+%   vacuous +inf bands under severe shift.
+% Robustness: seed variance (caveat #2); classifier-refit CI (caveat #3);
+%   BDB exact binomial CIs (caveat #4).
+
+\begin{figure}[t]
+  \centering
+  % \includegraphics[width=\linewidth]{q1_calibration_source.pdf}
+  \caption{Q1 --- empirical coverage at the 90\%\ target by calibration source
+    (train-holdout, val, test-oracle) with 95\%\ bootstrap CIs. \textit{(figure
+    pending)}}
+  \label{fig:q1}
+\end{figure}

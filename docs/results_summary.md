@@ -103,9 +103,9 @@ coverages run a few points higher because it is the stronger predictor.)
 
 | variant | test | peptides | bdb |
 |---|---|---|---|
-| ensemble, plain | 0.836 [0.810, 0.860] | 0.678 [0.645, 0.723] | 0.504 [0.435, 0.530] |
-| ensemble, std-normalized | **0.945** [0.914, 0.957] | **0.860** [0.818, 0.883] | 0.713 [0.617, 0.757] |
-| MC-dropout, std-normalized | 0.870 [0.829, 0.889] | 0.837 [0.800, 0.854] | 0.435 [0.408, 0.452] |
+| ensemble, plain | 0.841 [0.811, 0.864] | 0.679 [0.650, 0.721] | 0.513 [0.426, 0.530] |
+| ensemble, std-normalized | **0.949** [0.917, 0.960] | **0.892** [0.858, 0.912] | 0.678 [0.617, 0.713] |
+| MC-dropout, std-normalized | 0.857 [0.823, 0.885] | 0.815 [0.790, 0.843] | 0.409 [0.365, 0.452] |
 
 **GBT:**
 
@@ -117,7 +117,7 @@ coverages run a few points higher because it is the stronger predictor.)
 Normalizing by ensemble disagreement recovers (and on peptides overshoots) coverage
 with finite, adaptive widths for both models: the disagreement carries shift-relevant
 signal, and the gain over plain is outside the CIs on test and peptides. The recovery
-shrinks as the shift deepens and never reaches nominal on BDB (FFNN 0.713, GBT 0.565).
+shrinks as the shift deepens and never reaches nominal on BDB (FFNN 0.678, GBT 0.565).
 GBT's BDB recovery is weaker and its peptides plain coverage is already high (0.806)
 — consistent with the stronger model having less to recover. **Same qualitative
 behaviour across both families.**
@@ -196,7 +196,7 @@ trained model family (GBT), addressing the single-base-model threat to validity:
 - **Q1** — identical strict ordering (train-holdout < val < oracle), disjoint CIs,
   only oracle nominal, for both FFNN and GBT.
 - **Q2** — ensemble-std normalization recovers coverage under moderate shift and
-  degrades under severe shift for both; GBT's BDB recovery is weaker (0.565 vs 0.713).
+  degrades under severe shift for both; GBT's BDB recovery is weaker (0.565 vs 0.678).
 - **Q3** — no distinguishable weighted gain under mild shift and vacuous +∞ bands
   under severe shift, for both.
 

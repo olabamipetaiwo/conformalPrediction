@@ -1,17 +1,38 @@
 # Final report (NAR-styled)
 
-`report.tex` is the CAP 6545 final report, laid out to Nucleic Acids Research
-(NAR) conventions: two-column, 10pt, numbered Vancouver-style references, target
-≤ 7 pages and ≤ 5000 words excluding references. It has the six required
-sections: Introduction/background, Data description, Methods, Results, Comparison
-with alternative approaches, Conclusion and discussion.
+The CAP 6545 final report, laid out to Nucleic Acids Research (NAR) conventions:
+two-column, 10pt, numbered Vancouver-style references, target ≤ 7 pages and
+≤ 5000 words excluding references. It has the six required sections:
+Introduction/background, Data description, Methods, Results, Comparison with
+alternative approaches, Conclusion and discussion.
+
+## Layout
+
+The manuscript is modular — edit the section files, not `main.tex`:
+
+```
+main.tex              preamble, title/author, abstract wrapper, \input wiring
+sections/abstract.tex
+sections/introduction.tex
+sections/data.tex
+sections/methods.tex
+sections/results.tex
+sections/comparison.tex
+sections/discussion.tex
+sections/availability.tex
+sections/references.tex   the \bibitem list
+figures/                  figures referenced by results.tex
+```
+
+`main.tex` only wires the pieces together; add a section by creating
+`sections/<name>.tex` and `\input`-ing it in the body of `main.tex`.
 
 ## Build
 
 ```
 module load texlive/2023   # HiPerGator
-make                       # -> report.pdf (runs pdflatex twice)
-make words                 # approximate body word count (excludes references)
+make                       # -> main.pdf (runs pdflatex twice)
+make words                 # body word count across all sections (excludes refs)
 make clean                 # remove aux/log artifacts
 ```
 
