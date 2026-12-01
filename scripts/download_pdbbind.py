@@ -1,26 +1,11 @@
 """Download and extract the PDBbind v2020 structure archives for LP-PDBBind.
 
-LP-PDBBind ships only meta-information; the prepared structure files (protein
-``.pdb`` + ligand ``.sdf``/``.mol2``) come from the PDBbind website, which is
-behind a login. Rather than reverse-engineer that site's auth, this script
-authenticates with a session cookie you copy from your logged-in browser.
+Needs ``PDBBIND_COOKIE`` (a logged-in session cookie from pdbbind-plus.org.cn) and
+optionally ``PDBBIND_URLS`` in ``.env``; defaults to the v2020 general-set archives.
+Extracts to ``data/raw/pdbbind/<pdbid>/``.
 
-Setup (one time):
-  1. Log into https://www.pdbbind-plus.org.cn in your browser.
-  2. Copy the request Cookie header for a download (DevTools > Network > a
-     download request > Request Headers > Cookie) into ``.env`` as
-     ``PDBBIND_COOKIE=...``.
-  3. Put the archive download URLs in ``.env`` as ``PDBBIND_URLS=`` (comma- or
-     whitespace-separated), or accept the documented v2020 general-set defaults
-     below and confirm they resolve.
-
-Run:
   python scripts/download_pdbbind.py            # download + extract + verify
   python scripts/download_pdbbind.py --verify-only
-
-The v2020 general set (refined + other_PL, ~19,443 complexes) covers every
-LP-PDBBind train/val/test id. Each complex extracts to
-``data/raw/pdbbind/<pdbid>/<pdbid>_protein.pdb`` and ``<pdbid>_ligand.sdf``.
 """
 
 from __future__ import annotations

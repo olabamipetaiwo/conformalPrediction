@@ -1,22 +1,7 @@
-"""Seed / ensemble-composition variance of conformal coverage (caveat #2).
-
-The Q1/Q2/Q3 bootstraps resample only the *calibration set*, so their CIs capture
-finite-calibration sampling but hold the trained ensemble fixed. This quantifies the
-variance that bootstrap omits -- the one that comes from *which models* you trained --
-using the per-member predictions dumped by ``scripts/predict.py`` (``members`` array):
-
-  single-seed arm     -- calibrate and evaluate with each individual member as the
-                         point predictor; the spread across the 10 seeds shows how
-                         much coverage wobbles if you used one model, not the ensemble.
-  membership bootstrap -- resample the 10 members with replacement, rebuild the
-                         ensemble mean, recalibrate on the (fixed) calibration split,
-                         and recompute test coverage; its CI isolates ensemble-
-                         composition variance.
-  combined bootstrap   -- resample members AND calibration rows together: a CI that
-                         folds training variance into the finite-calibration one.
-
-Compare the calibration-only CI (from ``experiment_normalized``, ens_plain) against
-these to show seed variance is second-order (or to size it honestly if it is not).
+"""Seed / ensemble-composition variance of conformal coverage (caveat #2). The Q1/Q2/Q3
+bootstraps resample only the calibration set; this sizes the variance they omit, from
+the per-member predictions: spread across single-seed models, a membership bootstrap,
+and a combined member+calibration bootstrap. Reads prediction dumps; CPU only.
 
   python scripts/experiment_seed_variance.py --cal val --eval test --repeats 500
 """

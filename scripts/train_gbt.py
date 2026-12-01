@@ -1,19 +1,9 @@
-"""Train the GBT second base model and dump its predictions per split.
+"""GBT second base model: fit a bagged hist-GBT ensemble on the same 790 ECIF features
+as the FFNN and dump per-split predictions (``ids, y, det, ens_mean/std, members``; no
+MC-dropout analogue). Fits and predicts in one step.
 
-A second base model (gradient-boosted trees) on the *same* 790-dim ECIF features
-as the FFNN, so the conformal-under-shift questions can be re-run on a different
-model family. GBT inference is instant, so this one script both fits the ensemble
-and writes the per-split prediction dumps the conformal experiments consume --
-there is no separate predict step.
-
-Outputs mirror the FFNN dumps (``ids, y, det, ens_mean, ens_std`` plus a
-per-member ``members`` matrix); there is no MC-dropout analogue for trees.
-
-  # main dumps (val/test/peptides_nc/bdb), 10-member ensemble on full CL1 train
   python scripts/train_gbt.py --splits val test peptides_nc bdb --out-dir runs/gbt/predictions
-
-  # Q1 train-holdout arm: reserve the same 10% of CL1 train the FFNN arm used
-  python scripts/train_gbt.py --splits val test --cal-holdout-frac 0.10 \
+  python scripts/train_gbt.py --splits train_holdout val test --cal-holdout-frac 0.10 \
       --out-dir runs/gbt/q1_holdout/predictions
 """
 

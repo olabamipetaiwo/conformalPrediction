@@ -1,25 +1,11 @@
-"""Q3 -- weighted conformal recovery under distribution shift (with bootstrap CIs).
+"""Q3 -- weighted split conformal under covariate shift (Tibshirani et al. 2019). A
+domain classifier on ECIF features estimates calibration-vs-eval density ratios that
+reweight the conformal quantile; the table contrasts unweighted vs weighted coverage/
+width, with calibration-bootstrap CIs and the infinite-width fraction per row.
+``--refit-classifier`` refits the classifier inside each bootstrap. Reads the dumps +
+the ECIF cache; CPU only.
 
-Plain split conformal calibrated on the LP-PDBBind val split undercovers the
-shifted test split. This runs weighted split conformal (Tibshirani et al. 2019):
-a domain classifier on ECIF features estimates the likelihood ratio between the
-calibration and evaluation inputs, and those weights are fed to the weighted
-conformal quantile. The table contrasts unweighted vs weighted coverage/width.
-
-Each cell reports a point estimate (full calibration split) plus a confidence
-interval from ``--repeats`` calibration bootstraps: the domain classifier is fit
-once per eval (fitting a near-separable classifier 100x is prohibitive and adds only
-second-order noise), and each repeat resamples the calibration set -- its conformal
-scores and the paired density-ratio weights -- feeding them through the (unweighted
-and weighted) quantile against the fixed eval split. The interval therefore reflects
-the finite-calibration variability conditional on the fitted density-ratio model. The
-infinite-width atoms under severe shift are tracked per repeat via ``frac_infinite``,
-so the "recovery" is reported honestly.
-
-Reads the per-split prediction dumps (``runs/predictions``) plus the cached ECIF
-features (``data/processed/ecif``); CPU only, no GPU needed.
-
-  python scripts/experiment_weighted.py --cal val --eval test peptides_nc bdb --repeats 100
+  python scripts/experiment_weighted.py --cal val --eval test peptides_nc bdb --repeats 500
 """
 
 from __future__ import annotations

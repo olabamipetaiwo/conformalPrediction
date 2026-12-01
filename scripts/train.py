@@ -1,8 +1,5 @@
-"""Train the deterministic FFNN baseline for one seed.
-
-A SLURM array job varies only ``--seed`` and ``--config``; all run parameters
-live in the YAML config. Trains on the LP-PDBBind train split, validates on the
-val split, and writes a checkpoint + history under ``<output_dir>/seed_<seed>/``.
+"""Train one FFNN baseline seed (SLURM array varies only --seed/--config); writes a
+checkpoint + history under ``<output_dir>/seed_<seed>/``.
 
   python scripts/train.py --config configs/deterministic.yaml --seed 0
 """

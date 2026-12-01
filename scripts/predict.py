@@ -1,14 +1,5 @@
-"""Dump model predictions per split to disk, so conformal analysis needs no GPU.
-
-Loads every deterministic/ensemble checkpoint under ``runs/deterministic/seed_*``
-and writes, for each split, an ``.npz`` with the targets and three predictors:
-
-  det        - single-model prediction (seed 0)
-  ens_mean   - deep-ensemble mean over all seeds       (ens_std = disagreement)
-  mc_mean    - MC-dropout mean over N passes (seed 0)   (mc_std  = dropout spread)
-
-The ensemble/MC std columns are the uncertainty estimates the normalized
-conformal variant consumes. Run as a (small) GPU SLURM job, not on a login node.
+"""Dump per-split predictions to ``.npz`` (ids, y, det, ens_mean/std, members,
+mc_mean/std) so conformal analysis needs no GPU. Run as a small GPU SLURM job.
 
   python scripts/predict.py --splits val test --mc-samples 50
 """

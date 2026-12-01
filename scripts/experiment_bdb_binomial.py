@@ -1,12 +1,9 @@
-"""BDB2020+ coverage with exact (Clopper--Pearson) binomial intervals (caveat #4).
+"""BDB2020+ coverage with exact (Clopper--Pearson) binomial intervals (caveat #4). With
+n=115 the empirical coverage is coarse, so report the plain and ensemble-std-normalized
+split-conformal bands (calibrated on val) with exact binomial bounds, as a directional
+result rather than a hard point.
 
-BDB2020+ has only n=115 points, so an empirical coverage at target 0.90 is a coarse
-measurement and the calibration bootstrap says nothing about that eval-side
-uncertainty. This reports, for the plain and ensemble-std-normalized split-conformal
-bands calibrated on val, the BDB coverage together with its exact binomial interval,
-so BDB is quoted as a directional result with honest bounds -- never a hard point.
-
-  python scripts/experiment_bdb_binomial.py --cal val --eval bdb --alpha 0.1
+  python scripts/experiment_bdb_binomial.py --cal val --eval bdb --alpha 0.1 0.2
 """
 
 from __future__ import annotations

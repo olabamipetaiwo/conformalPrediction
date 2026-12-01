@@ -1,8 +1,5 @@
-"""Featurize all available complexes into the ECIF cache (data/processed/ecif).
-
-Populates the per-complex .npy cache training reads from. Covers the three
-LP-PDBBind splits (from the v2020.R1 P-L structures) and the BDB2020+ shift set.
-Peptides-Holdout is skipped until its structures are downloaded.
+"""Featurize all available complexes into the ECIF cache (data/processed/ecif): the
+three LP-PDBBind splits + BDB2020+. Peptides-Holdout is skipped until downloaded.
 """
 
 from __future__ import annotations

@@ -1,18 +1,7 @@
-"""Q2 -- uncertainty-normalized conformal scores (with bootstrap confidence intervals).
-
-Plain split conformal gives every test point the same band width. Normalizing the
-nonconformity score by a per-point uncertainty (ensemble disagreement or MC-dropout
-spread) lets the band widen where the model is unsure and tighten where it is
-confident -- same marginal coverage, but adaptive width. This contrasts plain vs
-ensemble-std-normalized vs MC-dropout-std-normalized bands, calibrating on val.
-
-Each cell reports a point estimate (calibrate on the full val split) plus a
-confidence interval from ``--repeats`` calibration bootstraps: each repeat resamples
-the calibration set with replacement, recalibrates, and re-scores the *full* eval
-split, so the interval reflects how much the coverage/width depend on the particular
-finite calibration draw -- the method's sampling variability, not eval-set noise.
-
-Reads the per-split prediction dumps (``runs/predictions``); CPU only.
+"""Q2 -- uncertainty-normalized conformal scores. Contrasts plain vs ensemble-std-
+normalized vs MC-dropout-std-normalized bands (calibrated on val): normalizing the
+score by a per-point uncertainty gives adaptive width at the same marginal coverage.
+Each cell carries a calibration-bootstrap CI. Reads prediction dumps; CPU only.
 
   python scripts/experiment_normalized.py --cal val --eval test peptides_nc bdb --repeats 200
 """

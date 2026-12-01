@@ -1,10 +1,6 @@
-"""Split conformal on real model predictions: calibrate on val, evaluate elsewhere.
-
-Reads the per-split prediction dumps from ``runs/predictions`` and reports
-coverage + width for plain split conformal (absolute-residual), for each point
-predictor, at one or more miscoverage levels. The calibration split is held out
-from training, so in-distribution coverage should land near ``1 - alpha``;
-shift splits (e.g. bdb) are where coverage is expected to degrade.
+"""Split conformal on real predictions: calibrate on val, evaluate elsewhere. Reports
+plain absolute-residual coverage + width per point predictor; in-distribution coverage
+should land near 1-alpha, shift splits are where it degrades. Reads prediction dumps.
 
   python scripts/experiment_split.py --cal val --eval test --alpha 0.1 0.2
 """

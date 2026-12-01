@@ -1,8 +1,5 @@
 """Download the Peptides-Holdout CSV from Zenodo record 8410136.
 
-The source ZIP (toolboxsf_benchmarks.zip) is ~500 MB and we only need one small CSV,
-so this uses HTTP range requests via ``remotezip`` to extract a single member
-instead of downloading the whole archive.
 """
 
 from __future__ import annotations

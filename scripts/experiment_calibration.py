@@ -1,27 +1,9 @@
 """Q1 -- does the calibration-set choice matter under distribution shift?
 
-Split conformal only promises coverage when the calibration set is exchangeable
-with the evaluation set. LP-PDBBind's val split (CL2) and test split (CL2) share a
-class, but both differ from the CL1 training distribution. This isolates the effect
-of *where the calibration data comes from* by holding the evaluation set fixed and
-swapping only the calibration source:
-
-  val-calib     -- calibrate on the official val split (CL2, held out from training)
-  train-holdout -- calibrate on a random CL1 *training* hold-out never trained on
-                   (only available when ``--pred-dir`` points at the Q1 retrain dumps)
-  test-oracle   -- calibrate on a random hold-out carved from test itself
-                   (same distribution as the eval points; an upper bound)
-
-Every arm is scored on the *same* remaining test points, averaged over random draws of
-the test hold-out, so any coverage gap is attributable to the calibration source's
-distribution, not to sample size or the eval points.
-
-``--pred-dir`` selects which model's dumps to use. Point it at ``runs/predictions``
-(baseline ensemble) for the val-vs-oracle comparison, or at
-``runs/q1_holdout/predictions`` (the retrain that reserved a calibration partition)
-to add the ``train-holdout`` arm; see docs/q1_training_holdout.md.
-
-Reads the prediction dumps; CPU only.
+Holds the eval split fixed and swaps only the calibration source -- val split, a CL1
+training hold-out (needs the Q1 retrain dumps), or a test-oracle hold-out -- so any
+coverage gap is due to the source's distribution, not sample size. ``--pred-dir``
+picks the model's dumps. Reads prediction dumps; CPU only.
 
   python scripts/experiment_calibration.py --eval test --alpha 0.1 0.2 --repeats 50
 """

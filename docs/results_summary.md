@@ -128,9 +128,9 @@ behaviour across both families.**
 
 | eval | domain AUC | unweighted cov | weighted cov (95% CI) | weighted width | frac ∞ |
 |---|---|---|---|---|---|
-| test | 0.78 | 0.836 [0.810, 0.861] | 0.846 [0.747, 0.924] | median ~5.7 | 0.00 |
-| peptides | 0.99 | 0.678 [0.646, 0.715] | 0.958 [0.523, 0.968] | **median ∞** | 0.83 |
-| bdb | 1.00 | 0.504 [0.426, 0.530] | 0.991 [0.991, 1.000] | **median ∞** | 0.99 |
+| test | 0.78 | 0.841 [0.811, 0.864] | 0.850 [0.747, 0.924] | median ~5.7 | 0.00 |
+| peptides | 0.99 | 0.679 [0.650, 0.715] | 0.960 [0.524, 0.969] | **median ∞** | 0.83 |
+| bdb | 1.00 | 0.513 [0.426, 0.530] | 0.991 [0.991, 1.000] | **median ∞** | 0.99 |
 
 **GBT:**
 
@@ -143,7 +143,7 @@ behaviour across both families.**
 **Key finding (a limitation, not a win), identical across both models.** Under mild,
 overlapping-support shift (val→test) the weighted coverage gain is **not
 distinguishable from zero**: the weighted CI fully contains the unweighted point for
-both models (FFNN [0.747, 0.924] ∋ 0.836; GBT [0.802, 0.951] ∋ 0.843) and is several
+both models (FFNN [0.747, 0.924] ∋ 0.841; GBT [0.802, 0.951] ∋ 0.843) and is several
 times wider than the unweighted CI — reweighting adds variance without a reliable
 coverage gain, with a residual gap attributable to concept shift (`y|x`) that density
 ratios cannot fix. Under severe shift (peptides, BDB) the domain classifier is
@@ -170,7 +170,7 @@ models span **[0.819, 0.872]** (std 0.016), so model choice alone can move cover
 points. A membership bootstrap (resample the 10 members, rebuild the mean) gives CI
 **[0.828, 0.853]** (std 0.006), and a combined member-and-calibration bootstrap gives
 **[0.807, 0.867]** (std 0.015) — only marginally wider than the calibration-only CI
-(~[0.810, 0.860]). **Ensemble-composition variance is real but second-order relative
+(~[0.811, 0.864]). **Ensemble-composition variance is real but second-order relative
 to finite-calibration variance**, so the calibration-only CIs are not misleading.
 
 **BDB2020+ small-n exact intervals (FFNN, cal=val).** With n=115, empirical coverage
